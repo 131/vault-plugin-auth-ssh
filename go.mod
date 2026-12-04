@@ -1,6 +1,6 @@
 module github.com/131/vault-plugin-auth-ssh
 
-// version: 0.3.5
+// version: 0.3.6
 
 go 1.18
 
