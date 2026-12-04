@@ -306,3 +306,18 @@ $ vault write auth/ssh/login role=ubuntu public_key=@id_rsa.pub $(createsig $(va
 Signatures can also be created using ssh-agent.
 See the [vssh README](vssh/README.md) and [pylogin README](pylogin/README.md)
 for examples of how to do that.
+
+### FIDO security keys
+
+Register the OpenSSH `sk-ssh-ed25519@openssh.com` or
+`sk-ecdsa-sha2-nistp256@openssh.com` public key on the role as usual. Use a
+FIDO-aware Vauth client on the machine running the login. An SSH-forwarded
+agent can sign the challenge without moving the hardware key to that machine.
+
+The login request still sends the original challenge as `nonce`. For these
+key types only, `signature` is the base64-encoded SSH wire signature
+(algorithm, signature blob, flags and counter). The signed data is the
+OpenSSH `SSHSIG` message using namespace `vault-plugin-auth-ssh`, empty
+reserved field and `sha256` of the nonce. The verifier requires signed user
+presence; user verification follows the authenticator/key policy. For other
+key types the original nonce and signature encoding are unchanged.

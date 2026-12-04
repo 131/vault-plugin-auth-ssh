@@ -2,6 +2,7 @@ package sshauth
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"strings"
@@ -137,12 +138,29 @@ func verifySignature(pubkey ssh.PublicKey, nonce, signature []byte) error {
 		pubkey = cert.Key
 	}
 
-	sig := &ssh.Signature{
-		Format: pubkey.Type(),
-		Blob:   signature,
+	sig := &ssh.Signature{Format: pubkey.Type(), Blob: signature}
+	switch pubkey.Type() {
+	case ssh.KeyAlgoSKED25519, ssh.KeyAlgoSKECDSA256:
+		// The SSH agent signs a domain-separated SSHSIG message and returns the
+		// wire signature including the authenticator flags and counter.
+		if err := ssh.Unmarshal(signature, sig); err != nil {
+			return fmt.Errorf("invalid security-key signature: %w", err)
+		}
+		if sig.Format != pubkey.Type() || len(sig.Rest) != 5 || sig.Rest[0]&1 == 0 {
+			return errors.New("invalid security-key signature format or missing user presence")
+		}
+		nonce = securityKeyChallenge(nonce)
 	}
 
 	return pubkey.Verify(nonce, sig)
+}
+
+func securityKeyChallenge(nonce []byte) []byte {
+	digest := sha256.Sum256(nonce)
+	return append([]byte("SSHSIG"), ssh.Marshal(struct {
+		Namespace, Reserved, Hash string
+		Digest                    []byte
+	}{"vault-plugin-auth-ssh", "", "sha256", digest[:]})...)
 }
 
 func validNonceTime(nonce []byte) bool {

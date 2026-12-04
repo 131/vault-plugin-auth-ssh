@@ -31,7 +31,7 @@ func (b *backend) pathLogin() *framework.Path {
 			},
 			"signature": {
 				Type:        framework.TypeString,
-				Description: "Signature over the nonce (base64 encoded)",
+				Description: "Signature over the nonce (base64 encoded; SSH wire signature for security keys)",
 			},
 			"nonce": {
 				Type:        framework.TypeString,
