@@ -1,4 +1,4 @@
-module github.com/42wim/vault-plugin-auth-ssh
+module github.com/131/vault-plugin-auth-ssh
 
 go 1.18
 

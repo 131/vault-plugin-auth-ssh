@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	sshauth "github.com/42wim/vault-plugin-auth-ssh"
+	sshauth "github.com/131/vault-plugin-auth-ssh"
 	"github.com/hashicorp/go-hclog"
 	"github.com/hashicorp/vault/api"
 	"github.com/hashicorp/vault/sdk/plugin"
